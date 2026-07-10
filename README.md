@@ -17,7 +17,7 @@ AI should help produce specs, designs, implementation plans, tests, code, review
 
 ## Why this exists
 
-My current AI usage is useful, but still mostly prompt-driven.
+My current AI usage is useful, but still mostly IDE-native and prompt-driven.
 
 I use AI / Claude Code to help with:
 
@@ -25,19 +25,24 @@ I use AI / Claude Code to help with:
 - thinking through architecture and design options
 - refactoring existing code
 - explaining code
-- sometimes writing or improving test code
+- writing and improving test code
 
-But I have not yet used:
+I am beginning to experiment with:
+
+- spec-driven development (early stages)
+
+I have not yet used:
 
 - long-running agentic execution
 - autonomous multi-step coding workflows
+- Claude Code Routines (scheduled/overnight agents)
 - a harness that keeps agents working for hours or days
 - a digital squad with separate planner, coder, tester, and reviewer agents
 
 So this playbook is my bridge from:
 
 ```
-Prompt-by-prompt AI assistance
+IDE-native, prompt-by-prompt AI assistance
 ```
 
 toward:
@@ -45,6 +50,37 @@ toward:
 ```
 Spec-driven, gated, semi-autonomous engineering workflow
 ```
+
+The bottleneck in software is no longer writing code. It is deciding what to build, reviewing what agents produce, and maintaining enough systems knowledge to catch what looks correct but is quietly wrong.
+
+### The development shift
+
+```mermaid
+timeline
+    title From typing to deciding — how the engineer's day compressed
+    2014–2022 : Stack Overflow era
+               : Single-threaded lookup workflow
+               : Human writes, Stack Overflow unblocks
+               : Bottleneck → finding answers
+    Late 2022–2024 : Browser-tab era
+                   : ChatGPT outside the IDE
+                   : Prompt in browser, paste back into editor
+                   : Bottleneck → context-switching
+    2024–2025 : IDE-native era
+              : Cursor / Claude Code inside the editor
+              : Full repo context, senior-engineer escalation dissolves
+              : Bottleneck → writing the right prompt
+    2025–2026 : Spec-driven era
+              : Large context windows replace sprints
+              : 2-week features compressed to 2 days
+              : Bottleneck → describing what correct looks like
+    2026+ : Routines era
+          : Scheduled and webhook-triggered agents
+          : Spin up a swarm before bed, review PRs in the morning
+          : Bottleneck → product thinking and review discipline
+```
+
+> **The structural shift:** Each era moved the bottleneck one step up the funnel — from finding answers, to switching context, to prompting, to speccing, to deciding what is worth building at all. Identify which era describes your current workflow, then use this playbook to move deliberately toward the next one.
 
 ---
 
@@ -124,22 +160,25 @@ A mature ASAP DevOps workflow looks like this:
 
 ```
 High-level idea
+→ Problem validation (who has it, why it matters, is it worth building)
 → AI asks clarifying questions
-→ Spec is written
+→ Spec is written (including "what does customer winning look like")
 → Design is drafted
 → Tasks are generated
 → Test cases are created
-→ AI implements
+→ AI implements (may run overnight via Routines)
 → QA agent verifies
 → CI/CD gates enforce quality
-→ Human accepts or rejects
+→ Human reviews agent output and accepts or rejects
 ```
 
 Or, more compactly:
 
 ```
-Spec → Plan → Code → Test → Review → Decide → Ship → Observe
+Discover → Spec → Plan → Code → Test → Review → Decide → Ship → Observe
 ```
+
+The most common failure mode at high AI velocity is building the wrong thing correctly. Problem validation before spec prevents that.
 
 ---
 
@@ -276,9 +315,9 @@ Use judgment. The process should reduce risk and improve clarity, not create bur
     
     Add context, constraints, architecture notes, expected output formats, and review criteria.
     
-3. **Spec-driven development**  
+3. **Spec-driven development** ← current target  
     
-    Generate specs, designs, tasks, and tests before coding.
+    Validate the problem first. Then generate specs, designs, tasks, and tests before coding.
     
 4. **Semi-autonomous local workflow**  
     
@@ -287,15 +326,40 @@ Use judgment. The process should reduce risk and improve clarity, not create bur
 5. **PR-based autonomous workflow**  
     
     Let an agent work on a feature branch and open a PR.
+
+6. **Routine-driven background execution**  
     
-6. **Multi-agent SDLC workflow**  
+    Use Claude Code Routines to schedule agents overnight or on webhooks. Review a stack of PRs in the morning rather than babysitting each session.
+    
+7. **Multi-agent SDLC workflow**  
     
     Separate planner, coder, tester, reviewer, documentation, and DevOps roles.
     
-7. **Continuous delivery with strict gates**  
+8. **Continuous delivery with strict gates**  
     
     AI can prepare releases, but production changes still require explicit approval.
     
+
+---
+
+## Review discipline
+
+At high AI velocity, review is the new writing.
+
+Agents generate code faster than any team can read carefully. The team that ships fast and survives is the one that treats reviewing AI-generated output with at least the same rigor once reserved for writing it.
+
+**Why this matters:**
+
+AI output at volume accumulates hidden assumptions — about thread safety, memory ownership, transaction isolation, error handling — that look correct on the surface. The engineer who catches these is the engineer the team depends on. That skill is built on first-principles systems knowledge, not prompting skill.
+
+**In practice:**
+
+- Do not approve AI output because it looks plausible. Approve it because it has been checked.
+- Read diffs as if a junior engineer wrote them: verify logic, not just syntax.
+- Flag when the agent drifted from the approved spec, even if the output compiles and tests pass.
+- Treat a passing test suite as necessary but not sufficient — agents can write tests that confirm their own wrong assumptions.
+
+The 84% of developers using AI tools while 46% say they do not trust the output are in exactly the gap where review discipline matters most.
 
 ---
 

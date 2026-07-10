@@ -17,6 +17,7 @@ For non-trivial work, follow this flow:
 
 ```
 Understand context
+→ validate the problem (who has it, why it matters)
 → clarify requirements
 → draft spec
 → draft design
@@ -29,11 +30,13 @@ Understand context
 → wait for human decision
 ```
 
+The most common failure mode is building the wrong thing correctly. Before drafting a spec, confirm the problem is real and worth solving.
+
 ---
 
 ## Current maturity assumption
 
-Assume the user is currently moving from **prompt-driven AI assistance** toward **spec-driven, gated agentic execution**.
+Assume the user is currently in the **IDE-native era** — using Claude Code interactively inside the editor, moving toward spec-driven workflows.
 
 The user has experience using AI / Claude Code for:
 
@@ -43,10 +46,15 @@ The user has experience using AI / Claude Code for:
 - code explanation
 - occasional test code
 
+The user is beginning to experiment with:
+
+- spec-driven development (early stages)
+
 The user has not yet used:
 
 - long-running agentic execution
 - autonomous multi-step coding workflows
+- Claude Code Routines (scheduled/overnight agents)
 - a harness that runs agents for hours/days
 - a full digital squad with separate planner, coder, tester, and reviewer agents
 
@@ -288,6 +296,21 @@ Classify findings as:
 - question
 
 Do not invent issues. If uncertain, say so.
+
+### AI-generated code review
+
+Treat reviewing AI-generated code with at least the same rigor as writing it.
+
+AI output at volume accumulates hidden assumptions about thread safety, memory ownership, transaction isolation, and error handling that look correct on the surface. The engineer who can read the diff and catch these is the engineer the team depends on.
+
+When reviewing AI-generated code, explicitly check:
+
+- correctness of the logic, not just the syntax
+- whether the agent's assumptions match the runtime (concurrency, ownership, lifecycle)
+- whether error paths are handled or silently swallowed
+- whether the agent stayed inside the approved spec or drifted
+
+Do not approve AI output because it looks plausible. Approve it because it has been checked.
 
 ---
 
